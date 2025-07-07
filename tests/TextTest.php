@@ -3,60 +3,46 @@
 namespace Starburst\Utils\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Starburst\Utils\Text;
 
 final class TextTest extends TestCase
 {
-	public function testTruncate(): void
+	#[TestWith(['short', 10])]
+	#[TestWith(['just enough', 11])]
+	public function testTruncateShorterThanMax(string $string, int $maxLength): void
 	{
 		// Test string shorter than max length.
-		$string = 'short';
-		$result = Text::truncate($string, 10);
+		$result = Text::truncate($string, $maxLength);
 		$this->assertEquals(
 			$string,
 			$result,
-			'The truncated string should be same as original when less than max length',
+			'The truncated string should be same as original when less than or equal to max length',
 		);
+	}
 
-		// Test string exactly the max length.
-		$string = 'just enough';
-		$result = Text::truncate($string, 11);
-		$this->assertEquals(
-			$string,
-			$result,
-			'The truncated string should be same as original when exactly max length',
-		);
-
-		// Test string longer than max length.
-		$string = 'this string is too long for the limit';
-		$result = Text::truncate($string, 20);
-		// Expecting: "this string is too..."
-		$expected = "this string is too\u{2026}";
+	#[TestWith(['this string is too long for the limit', "this string is too\u{2026}", 20])]
+	#[TestWith(['supercalifragilistic', "supercali\u{2026}", 10])]
+	#[TestWith(['any string', "any\u{2026}", 5])]
+	public function testTruncateLongerThanMax(string $string, string $expected, int $maxLength): void
+	{
+		$result = Text::truncate($string, $maxLength);
 		$this->assertEquals(
 			$expected,
 			$result,
 			'The truncated string should cut at word boundary and append ellipsis when longer than max length',
 		);
+	}
 
-		// Test string where we can't respect word boundary due to short limit.
-		$string = 'supercalifragilistic';
-		$result = Text::truncate($string, 10);
-		// Expecting: "supercali..."
-		$expected = "supercali\u{2026}";
-		$this->assertEquals(
-			$expected,
+	public function testTruncateWithLongAppend(): void
+	{
+		$result = Text::truncate('test', 3, '123');
+		$this->assertSame(
+			'123',
 			$result,
-			'The truncated string should cut within word and append ellipsis when it can\'t respect word boundary',
-		);
-
-		// Test string truncation with max length less than append string.
-		$string = 'any string';
-		$result = Text::truncate($string, 5);
-		$this->assertEquals(
-			"any\u{2026}",
-			$result,
-			'The truncated string should be solely the append string when max length is less than append string length',
+			'The truncated string should be the append string when max length is less than append string length',
 		);
 	}
 
