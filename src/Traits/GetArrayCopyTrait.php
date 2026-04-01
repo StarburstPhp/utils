@@ -32,9 +32,6 @@ trait GetArrayCopyTrait
 				$propertyName = $customNameAttributes[0]->newInstance()->name;
 			}
 
-			// Needed for php 8.0. See https://www.php.net/manual/en/reflectionproperty.getvalue.php
-			$property->setAccessible(true);
-
 			$resolvedValue = $valueResolver->resolve($property->getValue($this), $tracker, $property);
 			if ($stripNullValues && $resolvedValue === null) {
 				continue;
