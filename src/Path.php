@@ -72,6 +72,7 @@ final class Path
 	 *      echo Path::normalize("\starburst\public\..\css\style.css");
 	 *      // => /starburst/public/../css/style.css
 	 *  ```
+	 *
 	 */
 	public static function normalize(string $path): string
 	{
